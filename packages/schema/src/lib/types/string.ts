@@ -87,14 +87,18 @@ export default class FieldString extends BaseHandler {
       }
     }
 
-    if (typeof maxLength === 'number' && value.length > maxLength) {
+    // Lengths count code points, so "👍" is one character rather than the two
+    // UTF-16 units that `value.length` counts.
+    const length = [...value].length
+
+    if (typeof maxLength === 'number' && length > maxLength) {
       throw new FieldValidationError({
         detail: `Must have a maximum length of ${maxLength}`,
         path,
       })
     }
 
-    if (typeof minLength === 'number' && value.length < minLength) {
+    if (typeof minLength === 'number' && length < minLength) {
       throw new FieldValidationError({
         detail: `Must have a minimum length of ${minLength}`,
         path,
